@@ -1,0 +1,83 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.api
+    environment:
+      APP_ENV: docker
+      APP_NAME: ai-meetingops-backend
+      API_PREFIX: /api
+      POSTGRES_DSN: postgresql+psycopg://meetingops:meetingops@postgres:5432/meetingops
+      REDIS_DSN: redis://redis:6379/0
+      MCP_BASE_URL: http://mcp:8101/mcp
+      USE_IN_MEMORY_STORES: "false"
+      SESSION_TRANSCRIPT_MIN_LENGTH: "100"
+      SESSION_TRANSCRIPT_MAX_LENGTH: "100000"
+      GLOBAL_CONFIDENCE_THRESHOLD: "0.85"
+      TOP_K_CONTEXT_CHUNKS: "5"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+      - mcp
+
+  mcp:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.mcp
+    environment:
+      VECTOR_STORE_PROVIDER: inmemory
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_COLLECTION: meetingops_chunks
+    ports:
+      - "8101:8101"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: meetingops
+      POSTGRES_USER: meetingops
+      POSTGRES_PASSWORD: meetingops
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.4
+    ports:
+      - "6333:6333"
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    volumes:
+      - ./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - api
+
+  grafana:
+    image: grafana/grafana:11.5.1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  pg_data:

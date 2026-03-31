@@ -1,0 +1,26 @@
+[
+  {
+    "chunk_id": "alpha-1",
+    "project_id": "project-alpha",
+    "source": "project_description.md",
+    "text": "Project Alpha delivers AI MeetingOps automation for engineering and product teams."
+  },
+  {
+    "chunk_id": "alpha-2",
+    "project_id": "project-alpha",
+    "source": "jira_templates.md",
+    "text": "Task titles should start with verb in imperative mood and include subsystem tag."
+  },
+  {
+    "chunk_id": "alpha-3",
+    "project_id": "project-alpha",
+    "source": "roadmap_q2.md",
+    "text": "Priority convention: production blockers are Critical, sprint commitments are High."
+  },
+  {
+    "chunk_id": "beta-1",
+    "project_id": "project-beta",
+    "source": "project_description.md",
+    "text": "Project Beta focuses on analytics dashboard and data quality improvements."
+  }
+]
