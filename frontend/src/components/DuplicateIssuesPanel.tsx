@@ -3,8 +3,8 @@ import { DuplicateCandidate } from "types/session";
 export function DuplicateIssuesPanel({ candidates }: { candidates: DuplicateCandidate[] }) {
   return (
     <section className="panel">
-      <h3>Duplicate Candidates</h3>
-      {candidates.length === 0 ? <p className="muted">No duplicates found.</p> : null}
+      <h3>Кандидаты в дубли</h3>
+      {candidates.length === 0 ? <p className="muted">Дубликаты не найдены.</p> : null}
       <ul>
         {candidates.map((candidate) => (
           <li key={`${candidate.issue_key}-${candidate.action_item_title}`}>

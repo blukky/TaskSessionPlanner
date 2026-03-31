@@ -66,6 +66,35 @@ Services:
 - Prometheus: `http://localhost:9090`
 - Grafana: `http://localhost:3000`
 
+## LLM Configuration (ENV)
+
+LLM-анализ управляется через переменные окружения backend API:
+
+- `LLM_ENABLED` - включить внешний LLM (`true/false`)
+- `LLM_PROVIDER` - поддерживается `openai` / `openai_compatible` / `grok`
+- `LLM_MODEL` - имя модели (например `gpt-4o-mini`)
+- `LLM_API_KEY` - ключ провайдера (универсально)
+- `XAI_API_KEY` - ключ xAI (можно использовать вместо `LLM_API_KEY` для `LLM_PROVIDER=grok`)
+- `LLM_BASE_URL` - optional URL для OpenAI-compatible endpoint (для `grok` по умолчанию `https://api.x.ai/v1`)
+- `LLM_TEMPERATURE` - температура
+- `LLM_MAX_TOKENS` - лимит токенов ответа
+- `LLM_TIMEOUT_SECONDS` - таймаут запроса
+- `LLM_MAX_RETRIES` - retries
+- `LLM_FALLBACK_TO_RULE_BASED` - fallback на rule-based анализатор при ошибке LLM
+
+По умолчанию `LLM_ENABLED=false`, и используется детерминированный rule-based analyzer.
+Текущая runtime-конфигурация видна в UI на странице `Settings` в блоке `LLM Runtime (ENV)`.
+
+Пример для Grok:
+
+```env
+LLM_ENABLED=true
+LLM_PROVIDER=grok
+LLM_MODEL=grok-2-latest
+XAI_API_KEY=your_xai_key
+# LLM_BASE_URL можно не задавать: автоматически будет https://api.x.ai/v1
+```
+
 ## Key API Endpoints
 
 - `POST /api/sessions`

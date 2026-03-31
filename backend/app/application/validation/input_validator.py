@@ -13,20 +13,20 @@ class InputValidator:
 
     def validate(self, payload: SessionCreatePayload) -> None:
         if not payload.project_id.strip():
-            raise ValidationError("Project id is required", {"field": "project_id"})
+            raise ValidationError("Поле project_id обязательно", {"field": "project_id"})
 
         if not payload.meeting_title.strip():
-            raise ValidationError("Meeting title is required", {"field": "meeting_title"})
+            raise ValidationError("Поле meeting_title обязательно", {"field": "meeting_title"})
 
         if not payload.participants:
-            raise ValidationError("Participants list cannot be empty", {"field": "participants"})
+            raise ValidationError("Список участников не может быть пустым", {"field": "participants"})
 
         with self.uow_factory() as uow:
             project_repository = uow.organization_repository
 
             if not project_repository.exists(payload.project_id):
                 raise ValidationError(
-                    "Unknown project id",
+                    "Неизвестный project_id",
                     {"field": "project_id", "value": payload.project_id},
                 )
 
@@ -37,19 +37,19 @@ class InputValidator:
                 for participant in payload.participants:
                     if participant.jira_account_id and participant.jira_account_id not in allowed_account_ids:
                         raise ValidationError(
-                            "Participant is not present in Jira employees list",
+                            "Участник отсутствует в справочнике сотрудников Jira",
                             {"field": "participants.jira_account_id", "value": participant.jira_account_id},
                         )
                     if participant.email and participant.email not in allowed_emails:
                         raise ValidationError(
-                            "Participant email is not present in Jira employees list",
+                            "Email участника отсутствует в справочнике сотрудников Jira",
                             {"field": "participants.email", "value": str(participant.email)},
                         )
 
         transcript_length = len(payload.transcript.strip())
         if transcript_length < self.settings.session_transcript_min_length:
             raise ValidationError(
-                "Transcript is too short",
+                "Транскрипт слишком короткий",
                 {
                     "field": "transcript",
                     "min_length": self.settings.session_transcript_min_length,
@@ -59,7 +59,7 @@ class InputValidator:
 
         if transcript_length > self.settings.session_transcript_max_length:
             raise ValidationError(
-                "Transcript is too long",
+                "Транскрипт слишком длинный",
                 {
                     "field": "transcript",
                     "max_length": self.settings.session_transcript_max_length,

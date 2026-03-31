@@ -5,8 +5,8 @@ export function RagContextPanel({
 }) {
   return (
     <section className="panel">
-      <h3>RAG Context</h3>
-      {chunks.length === 0 ? <p className="muted">No retrieved chunks yet.</p> : null}
+      <h3>Контекст RAG</h3>
+      {chunks.length === 0 ? <p className="muted">Пока нет извлечённых фрагментов.</p> : null}
       {chunks.map((chunk) => (
         <article className="chunk-card" key={chunk.chunk_id}>
           <header>

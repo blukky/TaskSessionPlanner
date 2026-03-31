@@ -19,18 +19,18 @@ class BranchLogic:
         if analysis.action_items:
             return BranchDecision(
                 decision="go_to_jira_plan",
-                reason=f"{len(analysis.action_items)} action items extracted",
+                reason=f"Извлечено action items: {len(analysis.action_items)}",
                 payload={"count": len(analysis.action_items)},
             )
-        return BranchDecision(decision="skip_jira_plan", reason="No action items extracted")
+        return BranchDecision(decision="skip_jira_plan", reason="Пункты действий не найдены")
 
     def follow_up_branch(self, analysis: AnalysisResult) -> BranchDecision:
         if analysis.follow_up_meeting.required:
             return BranchDecision(
                 decision="go_to_calendar_plan",
-                reason=analysis.follow_up_meeting.reason or "Follow-up required by model",
+                reason=analysis.follow_up_meeting.reason or "Модель определила необходимость follow-up встречи",
             )
-        return BranchDecision(decision="skip_calendar_plan", reason="No follow-up meeting required")
+        return BranchDecision(decision="skip_calendar_plan", reason="Дополнительная встреча не требуется")
 
     def confidence_branch(self, analysis: AnalysisResult) -> BranchDecision:
         threshold = self.settings.global_confidence_threshold
@@ -38,14 +38,14 @@ class BranchLogic:
             return BranchDecision(
                 decision="await_review",
                 reason=(
-                    f"Global confidence {analysis.global_confidence:.2f} is below threshold {threshold:.2f}"
+                    f"Общая уверенность {analysis.global_confidence:.2f} ниже порога {threshold:.2f}"
                 ),
                 payload={"threshold": threshold},
             )
         return BranchDecision(
             decision="await_human_confirmation",
             reason=(
-                f"Global confidence {analysis.global_confidence:.2f} is above threshold {threshold:.2f}"
+                f"Общая уверенность {analysis.global_confidence:.2f} выше порога {threshold:.2f}"
             ),
             payload={"threshold": threshold},
         )

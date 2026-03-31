@@ -5,8 +5,8 @@ export function SecurityWarningsPanel({
 }) {
   return (
     <section className="panel">
-      <h3>Security Warnings</h3>
-      {flags.length === 0 ? <p className="muted">No warnings.</p> : null}
+      <h3>Предупреждения безопасности</h3>
+      {flags.length === 0 ? <p className="muted">Предупреждений нет.</p> : null}
       <ul>
         {flags.map((flag, idx) => (
           <li key={`${flag.code}-${idx}`}>

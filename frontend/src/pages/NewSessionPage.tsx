@@ -19,7 +19,7 @@ export function NewSessionPage() {
         setProjects(projectData);
         setEmployees(employeeData);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load projects and employees");
+        setError(err instanceof Error ? err.message : "Не удалось загрузить проекты и сотрудников");
       } finally {
         setLoadingProjects(false);
       }
@@ -36,7 +36,7 @@ export function NewSessionPage() {
       await analyzeSession(created.session_id);
       navigate(`/sessions/${created.session_id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create session");
+      setError(err instanceof Error ? err.message : "Не удалось создать сессию");
     } finally {
       setSubmitting(false);
     }
@@ -45,18 +45,18 @@ export function NewSessionPage() {
   return (
     <main className="layout stack">
       <header className="page-header">
-        <h1>New Session</h1>
+        <h1>Новая сессия</h1>
         <div className="row-between">
           <Link to="/settings" className="secondary-link">
-            Settings
+            Настройки
           </Link>
           <Link to="/" className="secondary-link">
-            Back to dashboard
+            Назад в дашборд
           </Link>
         </div>
       </header>
 
-      {loadingProjects ? <p className="muted">Loading projects...</p> : null}
+      {loadingProjects ? <p className="muted">Загрузка проектов...</p> : null}
       {!loadingProjects && projects.length > 0 ? (
         <SessionForm
           projects={projects}
@@ -67,10 +67,10 @@ export function NewSessionPage() {
         />
       ) : null}
       {!loadingProjects && projects.length === 0 ? (
-        <p className="error-banner">No projects configured. Add manually in Settings or run Jira sync.</p>
+        <p className="error-banner">Нет доступных проектов. Добавьте вручную в настройках или синхронизируйте с Jira.</p>
       ) : null}
       {!loadingProjects && employees.length === 0 ? (
-        <p className="error-banner">No employees configured. Add manually in Settings or run Jira sync.</p>
+        <p className="error-banner">Нет сотрудников. Добавьте вручную в настройках или синхронизируйте с Jira.</p>
       ) : null}
     </main>
   );

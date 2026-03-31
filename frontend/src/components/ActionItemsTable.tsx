@@ -3,18 +3,18 @@ import { ActionItem } from "types/session";
 export function ActionItemsTable({ items }: { items: ActionItem[] }) {
   return (
     <section className="panel">
-      <h3>Action Items</h3>
-      {items.length === 0 ? <p className="muted">No action items found.</p> : null}
+      <h3>Пункты действий</h3>
+      {items.length === 0 ? <p className="muted">Пункты действий не найдены.</p> : null}
       {items.length > 0 ? (
         <table className="data-table">
           <thead>
             <tr>
-              <th>Title</th>
-              <th>Assignee</th>
-              <th>Due</th>
-              <th>Priority</th>
-              <th>Type</th>
-              <th>Confidence</th>
+              <th>Название</th>
+              <th>Исполнитель</th>
+              <th>Срок</th>
+              <th>Приоритет</th>
+              <th>Тип</th>
+              <th>Уверенность</th>
             </tr>
           </thead>
           <tbody>

@@ -20,10 +20,21 @@ router = APIRouter(prefix="/settings", tags=["settings"])
 @router.get("", response_model=IntegrationSettingsResponse)
 def get_settings(container: Container = Depends(get_container)) -> IntegrationSettingsResponse:
     settings = container.settings_service.get_settings()
+    runtime = container.settings
     return IntegrationSettingsResponse(
         jira_base_url=settings.jira_base_url,
         jira_token_configured=bool(settings.jira_token),
         google_calendar_token_configured=bool(settings.google_calendar_token),
+        llm_enabled=runtime.llm_enabled,
+        llm_provider=runtime.llm_provider,
+        llm_model=runtime.llm_model,
+        llm_base_url=runtime.llm_effective_base_url,
+        llm_api_key_configured=bool(runtime.llm_effective_api_key),
+        llm_temperature=runtime.llm_temperature,
+        llm_max_tokens=runtime.llm_max_tokens,
+        llm_timeout_seconds=runtime.llm_timeout_seconds,
+        llm_max_retries=runtime.llm_max_retries,
+        llm_fallback_to_rule_based=runtime.llm_fallback_to_rule_based,
         updated_at=settings.updated_at,
     )
 
@@ -38,10 +49,21 @@ def update_tokens(
         google_calendar_token=payload.google_calendar_token,
         jira_base_url=payload.jira_base_url,
     )
+    runtime = container.settings
     return IntegrationSettingsResponse(
         jira_base_url=settings.jira_base_url,
         jira_token_configured=bool(settings.jira_token),
         google_calendar_token_configured=bool(settings.google_calendar_token),
+        llm_enabled=runtime.llm_enabled,
+        llm_provider=runtime.llm_provider,
+        llm_model=runtime.llm_model,
+        llm_base_url=runtime.llm_effective_base_url,
+        llm_api_key_configured=bool(runtime.llm_effective_api_key),
+        llm_temperature=runtime.llm_temperature,
+        llm_max_tokens=runtime.llm_max_tokens,
+        llm_timeout_seconds=runtime.llm_timeout_seconds,
+        llm_max_retries=runtime.llm_max_retries,
+        llm_fallback_to_rule_based=runtime.llm_fallback_to_rule_based,
         updated_at=settings.updated_at,
     )
 

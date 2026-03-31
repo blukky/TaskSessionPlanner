@@ -17,16 +17,12 @@ class MCPClient:
         except Exception:
             return await self._call_via_http_compat(tool_name, payload)
 
-        try:
-            async with Client(self.base_url) as client:
-                result = await client.call_tool(tool_name, payload)
-            normalized = self._normalize_result(result)
-            if not isinstance(normalized, dict):
-                raise ValueError("MCP tool result is not a JSON object")
-            return normalized
-        except Exception:
-            # Compatibility fallback for local tests or older server variants.
-            return await self._call_via_http_compat(tool_name, payload)
+        async with Client(self.base_url) as client:
+            result = await client.call_tool(tool_name, payload)
+        normalized = self._normalize_result(result)
+        if not isinstance(normalized, dict):
+            raise ValueError("MCP tool result is not a JSON object")
+        return normalized
 
     async def _call_via_http_compat(self, tool_name: str, payload: dict[str, Any]) -> dict[str, Any]:
         compat_base = self.base_url

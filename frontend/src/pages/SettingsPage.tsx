@@ -50,7 +50,7 @@ export function SettingsPage() {
       setProjects(projectsData);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load settings");
+      setError(err instanceof Error ? err.message : "Не удалось загрузить настройки");
     } finally {
       setLoading(false);
     }
@@ -73,9 +73,9 @@ export function SettingsPage() {
       setSettings(updated);
       setJiraToken("");
       setGoogleToken("");
-      setMessage("Tokens updated.");
+      setMessage("Токены обновлены.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update tokens");
+      setError(err instanceof Error ? err.message : "Не удалось обновить токены");
     }
   };
 
@@ -86,19 +86,19 @@ export function SettingsPage() {
     try {
       const result = await syncJiraDirectory();
       setMessage(
-        `Synced ${result.employees_synced} employees and ${result.projects_synced} projects from Jira. ` +
-          "Manual records were preserved."
+        `Синхронизировано сотрудников: ${result.employees_synced}, проектов: ${result.projects_synced}. ` +
+          "Ручные записи сохранены."
       );
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to sync from Jira");
+      setError(err instanceof Error ? err.message : "Не удалось синхронизировать данные из Jira");
     } finally {
       setSyncing(false);
     }
   };
 
   const removeEmployee = async (accountId: string) => {
-    const confirmed = window.confirm("Delete employee from local directory?");
+    const confirmed = window.confirm("Удалить сотрудника из локального справочника?");
     if (!confirmed) {
       return;
     }
@@ -106,12 +106,12 @@ export function SettingsPage() {
       await deleteEmployee(accountId);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete employee");
+      setError(err instanceof Error ? err.message : "Не удалось удалить сотрудника");
     }
   };
 
   const removeProject = async (projectId: string) => {
-    const confirmed = window.confirm("Delete project from local directory?");
+    const confirmed = window.confirm("Удалить проект из локального справочника?");
     if (!confirmed) {
       return;
     }
@@ -119,7 +119,7 @@ export function SettingsPage() {
       await deleteJiraProject(projectId);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete project");
+      setError(err instanceof Error ? err.message : "Не удалось удалить проект");
     }
   };
 
@@ -135,10 +135,10 @@ export function SettingsPage() {
         active: true,
       });
       setEmployeeForm({ account_id: "", display_name: "", email: "" });
-      setMessage("Employee saved.");
+      setMessage("Сотрудник сохранён.");
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save employee");
+      setError(err instanceof Error ? err.message : "Не удалось сохранить сотрудника");
     }
   };
 
@@ -154,36 +154,36 @@ export function SettingsPage() {
         description: projectForm.description.trim(),
       });
       setProjectForm({ project_id: "", project_key: "", name: "", description: "" });
-      setMessage("Project saved.");
+      setMessage("Проект сохранён.");
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save project");
+      setError(err instanceof Error ? err.message : "Не удалось сохранить проект");
     }
   };
 
   return (
     <main className="layout stack">
       <header className="page-header">
-        <h1>Settings</h1>
+        <h1>Настройки</h1>
         <div className="row-between">
           <Link to="/sessions/new" className="secondary-link">
-            New Session
+            Новая сессия
           </Link>
           <Link to="/" className="secondary-link">
-            Dashboard
+            Дашборд
           </Link>
         </div>
       </header>
 
-      {loading ? <p className="muted">Loading settings...</p> : null}
+      {loading ? <p className="muted">Загрузка настроек...</p> : null}
       {error ? <p className="error-banner">{error}</p> : null}
       {message ? <p className="success-banner">{message}</p> : null}
 
       <section className="panel stack compact">
-        <h3>Integration Tokens</h3>
+        <h3>Токены интеграций</h3>
         <form className="stack compact" onSubmit={saveTokens}>
           <label className="field-block">
-            <span>Jira base URL</span>
+            <span>Базовый URL Jira</span>
             <input
               placeholder="https://your-domain.atlassian.net"
               value={jiraBaseUrl}
@@ -191,46 +191,97 @@ export function SettingsPage() {
             />
           </label>
           <label className="field-block">
-            <span>Jira token</span>
+            <span>Токен Jira</span>
             <input
               type="password"
-              placeholder="Jira API token"
+              placeholder="API-токен Jira"
               value={jiraToken}
               onChange={(event) => setJiraToken(event.target.value)}
             />
           </label>
           <label className="field-block">
-            <span>Google Calendar token</span>
+            <span>Токен Google Calendar</span>
             <input
               type="password"
-              placeholder="Google Calendar OAuth token"
+              placeholder="OAuth-токен Google Calendar"
               value={googleToken}
               onChange={(event) => setGoogleToken(event.target.value)}
             />
           </label>
           <button className="primary-button" type="submit">
-            Save tokens
+            Сохранить токены
           </button>
         </form>
         {settings ? (
           <p className="muted">
-            Jira token: {settings.jira_token_configured ? "configured" : "not configured"}, Calendar token:{" "}
-            {settings.google_calendar_token_configured ? "configured" : "not configured"}
+            Токен Jira: {settings.jira_token_configured ? "настроен" : "не настроен"}, токен календаря:{" "}
+            {settings.google_calendar_token_configured ? "настроен" : "не настроен"}
           </p>
         ) : null}
       </section>
 
+      {settings ? (
+        <section className="panel stack compact">
+          <h3>Конфигурация LLM (ENV)</h3>
+          <p className="muted">
+            Управляется переменными окружения backend (`LLM_*`). Обновите `.env`/docker env и перезапустите API.
+          </p>
+          <ul className="list-clean">
+            <li className="row-between">
+              <span>Включено</span>
+              <strong>{settings.llm_enabled ? "да" : "нет"}</strong>
+            </li>
+            <li className="row-between">
+              <span>Провайдер</span>
+              <strong>{settings.llm_provider}</strong>
+            </li>
+            <li className="row-between">
+              <span>Модель</span>
+              <strong>{settings.llm_model}</strong>
+            </li>
+            <li className="row-between">
+              <span>API-ключ</span>
+              <strong>{settings.llm_api_key_configured ? "настроен" : "не настроен"}</strong>
+            </li>
+            <li className="row-between">
+              <span>Базовый URL</span>
+              <strong>{settings.llm_base_url ?? "URL провайдера по умолчанию"}</strong>
+            </li>
+            <li className="row-between">
+              <span>Температура</span>
+              <strong>{settings.llm_temperature}</strong>
+            </li>
+            <li className="row-between">
+              <span>Макс. токенов</span>
+              <strong>{settings.llm_max_tokens}</strong>
+            </li>
+            <li className="row-between">
+              <span>Таймаут (с)</span>
+              <strong>{settings.llm_timeout_seconds}</strong>
+            </li>
+            <li className="row-between">
+              <span>Макс. попыток</span>
+              <strong>{settings.llm_max_retries}</strong>
+            </li>
+            <li className="row-between">
+              <span>Fallback на правила</span>
+              <strong>{settings.llm_fallback_to_rule_based ? "включён" : "выключен"}</strong>
+            </li>
+          </ul>
+        </section>
+      ) : null}
+
       <section className="panel stack compact">
         <div className="row-between">
-          <h3>Jira Directory Sync</h3>
+          <h3>Синхронизация справочника Jira</h3>
           <button className="ghost-button" type="button" onClick={sync} disabled={syncing}>
-            {syncing ? "Syncing..." : "Sync from Jira"}
+            {syncing ? "Синхронизация..." : "Синхронизировать из Jira"}
           </button>
         </div>
       </section>
 
       <section className="panel stack compact">
-        <h3>Employees</h3>
+        <h3>Сотрудники</h3>
         <form className="stack compact" onSubmit={saveEmployee}>
           <div className="grid-two">
             <label className="field-block">
@@ -242,7 +293,7 @@ export function SettingsPage() {
               />
             </label>
             <label className="field-block">
-              <span>Name</span>
+              <span>Имя</span>
               <input
                 value={employeeForm.display_name}
                 onChange={(event) => setEmployeeForm({ ...employeeForm, display_name: event.target.value })}
@@ -251,7 +302,7 @@ export function SettingsPage() {
             </label>
           </div>
           <label className="field-block">
-            <span>Email (optional)</span>
+            <span>Email (необязательно)</span>
             <input
               type="email"
               value={employeeForm.email}
@@ -259,10 +310,10 @@ export function SettingsPage() {
             />
           </label>
           <button className="ghost-button" type="submit">
-            Add employee manually
+            Добавить сотрудника вручную
           </button>
         </form>
-        {employees.length === 0 ? <p className="muted">No employees yet.</p> : null}
+        {employees.length === 0 ? <p className="muted">Сотрудников пока нет.</p> : null}
         <ul className="list-clean">
           {employees.map((employee) => (
             <li key={employee.account_id} className="row-between">
@@ -270,7 +321,7 @@ export function SettingsPage() {
                 {employee.display_name} {employee.email ? `(${employee.email})` : ""}
               </span>
               <button className="danger-button" type="button" onClick={() => removeEmployee(employee.account_id)}>
-                Delete
+                Удалить
               </button>
             </li>
           ))}
@@ -278,11 +329,11 @@ export function SettingsPage() {
       </section>
 
       <section className="panel stack compact">
-        <h3>Projects</h3>
+        <h3>Проекты</h3>
         <form className="stack compact" onSubmit={saveProject}>
           <div className="grid-two">
             <label className="field-block">
-              <span>Project ID</span>
+              <span>ID проекта</span>
               <input
                 value={projectForm.project_id}
                 onChange={(event) => setProjectForm({ ...projectForm, project_id: event.target.value })}
@@ -290,7 +341,7 @@ export function SettingsPage() {
               />
             </label>
             <label className="field-block">
-              <span>Project key</span>
+              <span>Ключ проекта</span>
               <input
                 value={projectForm.project_key}
                 onChange={(event) => setProjectForm({ ...projectForm, project_key: event.target.value })}
@@ -299,7 +350,7 @@ export function SettingsPage() {
             </label>
           </div>
           <label className="field-block">
-            <span>Name</span>
+            <span>Название</span>
             <input
               value={projectForm.name}
               onChange={(event) => setProjectForm({ ...projectForm, name: event.target.value })}
@@ -307,17 +358,17 @@ export function SettingsPage() {
             />
           </label>
           <label className="field-block">
-            <span>Description</span>
+            <span>Описание</span>
             <input
               value={projectForm.description}
               onChange={(event) => setProjectForm({ ...projectForm, description: event.target.value })}
             />
           </label>
           <button className="ghost-button" type="submit">
-            Add project manually
+            Добавить проект вручную
           </button>
         </form>
-        {projects.length === 0 ? <p className="muted">No projects yet.</p> : null}
+        {projects.length === 0 ? <p className="muted">Проектов пока нет.</p> : null}
         <ul className="list-clean">
           {projects.map((project) => (
             <li key={project.project_id} className="row-between">
@@ -325,7 +376,7 @@ export function SettingsPage() {
                 {project.project_key} - {project.name}
               </span>
               <button className="danger-button" type="button" onClick={() => removeProject(project.project_id)}>
-                Delete
+                Удалить
               </button>
             </li>
           ))}

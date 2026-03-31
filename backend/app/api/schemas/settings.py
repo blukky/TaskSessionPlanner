@@ -11,6 +11,16 @@ class IntegrationSettingsResponse(BaseModel):
     jira_base_url: str | None
     jira_token_configured: bool
     google_calendar_token_configured: bool
+    llm_enabled: bool
+    llm_provider: str
+    llm_model: str
+    llm_base_url: str | None
+    llm_api_key_configured: bool
+    llm_temperature: float
+    llm_max_tokens: int
+    llm_timeout_seconds: int
+    llm_max_retries: int
+    llm_fallback_to_rule_based: bool
     updated_at: datetime
 
 

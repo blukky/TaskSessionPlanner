@@ -1,15 +1,15 @@
 import { SessionStatus } from "types/session";
 
 const LABELS: Record<SessionStatus, string> = {
-  created: "created",
-  validating: "validating",
-  retrieving_context: "retrieving context",
-  analyzing: "analyzing",
-  awaiting_review: "awaiting review",
-  awaiting_confirmation: "awaiting confirmation",
-  executing_tools: "executing tools",
-  completed: "completed",
-  failed: "failed",
+  created: "создана",
+  validating: "валидация",
+  retrieving_context: "получение контекста",
+  analyzing: "анализ",
+  awaiting_review: "ожидает ревью",
+  awaiting_confirmation: "ожидает подтверждения",
+  executing_tools: "выполнение инструментов",
+  completed: "завершена",
+  failed: "ошибка",
 };
 
 export function SessionStatusBadge({ status }: { status: SessionStatus }) {

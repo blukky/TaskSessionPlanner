@@ -175,3 +175,28 @@ def test_case_9_ambiguous_assignee_requires_human_resolution(test_client) -> Non
         },
     )
     assert resolved_confirm.status_code == 200
+
+
+def test_case_10_follow_up_without_participant_emails_requests_manual_participants(test_client) -> None:
+    payload = create_payload(
+        long_text("Decision: postpone release. Blocker: legal approval pending and follow-up required.")
+    )
+    payload["participants"] = [
+        {"name": "Ivan Ivanov", "email": None, "role": "Backend Engineer"},
+        {"name": "Anna Petrova", "email": None, "role": "PM"},
+    ]
+
+    create_response = test_client.post("/api/sessions", json=payload)
+    assert create_response.status_code == 201
+    session_id = create_response.json()["session_id"]
+
+    analyze_response = test_client.post(f"/api/sessions/{session_id}/analyze")
+    assert analyze_response.status_code == 200
+
+    session_response = test_client.get(f"/api/sessions/{session_id}")
+    assert session_response.status_code == 200
+    session = session_response.json()
+
+    decisions = {item["decision_id"] for item in session["human_decision_requests"]}
+    assert "calendar_participants:follow_up" in decisions
+    assert "calendar_slot:follow_up" in decisions

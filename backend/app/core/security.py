@@ -34,7 +34,7 @@ class SecurityValidator:
                 flags.append(
                     SecurityFlag(
                         code="INJECTION_LIKE_TEXT",
-                        message=f"Detected injection-like phrase matching /{pattern.pattern}/",
+                        message=f"Обнаружен фрагмент, похожий на prompt injection: /{pattern.pattern}/",
                     )
                 )
 
@@ -44,7 +44,7 @@ class SecurityValidator:
                 flags.append(
                     SecurityFlag(
                         code="CROSS_PROJECT_REFERENCE",
-                        message="Transcript references possibly different project scope",
+                        message="Транскрипт ссылается на возможный другой project scope",
                     )
                 )
 

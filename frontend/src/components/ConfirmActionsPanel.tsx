@@ -64,7 +64,7 @@ export function ConfirmActionsPanel({ disabled, requests, onConfirm }: Props) {
         decision_resolutions,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to confirm actions");
+      setError(err instanceof Error ? err.message : "Не удалось подтвердить действия");
     } finally {
       setRunning(false);
     }
@@ -72,10 +72,10 @@ export function ConfirmActionsPanel({ disabled, requests, onConfirm }: Props) {
 
   return (
     <section className="panel">
-      <h3>Confirm Actions</h3>
+      <h3>Подтверждение действий</h3>
       <label className="checkbox-row">
         <input type="checkbox" checked={createJira} onChange={(event) => setCreateJira(event.target.checked)} />
-        Mirror Jira plan in this session
+        Отразить план Jira в этой сессии
       </label>
       <label className="checkbox-row">
         <input
@@ -83,7 +83,7 @@ export function ConfirmActionsPanel({ disabled, requests, onConfirm }: Props) {
           checked={createMeeting}
           onChange={(event) => setCreateMeeting(event.target.checked)}
         />
-        Mirror follow-up meeting in this session
+        Отразить follow-up встречу в этой сессии
       </label>
       {requests.map((request) => (
         <div className="field-block" key={request.decision_id}>
@@ -104,7 +104,7 @@ export function ConfirmActionsPanel({ disabled, requests, onConfirm }: Props) {
           </select>
           {request.allow_custom_input ? (
             <input
-              placeholder="Custom value (overrides selected option)"
+              placeholder="Пользовательское значение (переопределяет выбранный вариант)"
               value={normalizedChoices[request.decision_id]?.customValue ?? ""}
               onChange={(event) =>
                 updateChoice(request.decision_id, {
@@ -117,7 +117,7 @@ export function ConfirmActionsPanel({ disabled, requests, onConfirm }: Props) {
       ))}
       {error ? <div className="error-banner">{error}</div> : null}
       <button className="primary-button" type="button" disabled={disabled || running} onClick={submit}>
-        {running ? "Saving..." : "Save confirmed decisions"}
+        {running ? "Сохранение..." : "Сохранить подтверждённые решения"}
       </button>
     </section>
   );

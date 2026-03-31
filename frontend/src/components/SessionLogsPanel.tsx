@@ -5,8 +5,8 @@ export function SessionLogsPanel({
 }) {
   return (
     <section className="panel">
-      <h3>Session Logs</h3>
-      {logs.length === 0 ? <p className="muted">No logs yet.</p> : null}
+      <h3>Логи сессии</h3>
+      {logs.length === 0 ? <p className="muted">Логов пока нет.</p> : null}
       <ul className="logs-list">
         {logs.map((log, idx) => (
           <li key={`${log.timestamp}-${idx}`}>

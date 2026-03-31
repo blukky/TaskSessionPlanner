@@ -4,20 +4,20 @@ export function AnalysisSummaryCard({ analysis }: { analysis: AnalysisResult | n
   if (!analysis) {
     return (
       <section className="panel">
-        <h3>Summary</h3>
-        <p className="muted">Analysis is not available yet.</p>
+        <h3>Сводка</h3>
+        <p className="muted">Анализ пока недоступен.</p>
       </section>
     );
   }
 
   return (
     <section className="panel">
-      <h3>Summary</h3>
+      <h3>Сводка</h3>
       <p>{analysis.meeting_summary}</p>
       <p>
-        <strong>Global confidence:</strong> {analysis.global_confidence.toFixed(2)}
+        <strong>Общая уверенность:</strong> {analysis.global_confidence.toFixed(2)}
       </p>
-      <h4>Decisions</h4>
+      <h4>Решения</h4>
       <ul>
         {analysis.decisions.map((decision, idx) => (
           <li key={`${decision}-${idx}`}>{decision}</li>

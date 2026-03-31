@@ -33,15 +33,15 @@ export function ParticipantsEditor({ value, onChange }: Props) {
   return (
     <div className="panel">
       <div className="panel-header">
-        <h3>Participants</h3>
+        <h3>Участники</h3>
         <button type="button" className="ghost-button" onClick={addParticipant}>
-          Add participant
+          Добавить участника
         </button>
       </div>
       {value.map((participant, index) => (
         <div className="participant-row" key={`${participant.name}-${index}`}>
           <input
-            placeholder="Name"
+            placeholder="Имя"
             value={participant.name}
             onChange={(event) => update(index, "name", event.target.value)}
             required
@@ -52,12 +52,12 @@ export function ParticipantsEditor({ value, onChange }: Props) {
             onChange={(event) => update(index, "email", event.target.value)}
           />
           <input
-            placeholder="Role"
+            placeholder="Роль"
             value={participant.role ?? ""}
             onChange={(event) => update(index, "role", event.target.value)}
           />
           <button type="button" className="danger-button" onClick={() => removeParticipant(index)}>
-            Remove
+            Удалить
           </button>
         </div>
       ))}

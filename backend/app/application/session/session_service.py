@@ -25,7 +25,7 @@ class SessionService:
         self.add_log(
             session.session_id,
             "info",
-            "Session created",
+            "Сессия создана",
             {"status": session.status.value, "project_id": session.project_id},
         )
         return session
@@ -33,7 +33,7 @@ class SessionService:
     def get_session(self, session_id: UUID) -> SessionState:
         session = self.session_repository.get(session_id)
         if session is None:
-            raise NotFoundError("Session not found", {"session_id": str(session_id)})
+            raise NotFoundError("Сессия не найдена", {"session_id": str(session_id)})
 
         with self.uow_factory() as uow:
             session.logs = uow.audit_repository.list_for_session(session_id)

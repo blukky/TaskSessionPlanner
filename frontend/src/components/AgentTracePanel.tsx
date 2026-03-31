@@ -3,8 +3,8 @@ import { BranchTraceEntry } from "types/session";
 export function AgentTracePanel({ trace }: { trace: BranchTraceEntry[] }) {
   return (
     <section className="panel">
-      <h3>Agent Trace</h3>
-      {trace.length === 0 ? <p className="muted">No trace yet.</p> : null}
+      <h3>Trace агента</h3>
+      {trace.length === 0 ? <p className="muted">Трейс пока пуст.</p> : null}
       <ul className="trace-list">
         {trace.map((entry, idx) => (
           <li key={`${entry.step}-${idx}`}>

@@ -141,7 +141,7 @@ class AgentOrchestrator:
             self.state_machine.transition(
                 session,
                 SessionStatus.VALIDATING,
-                reason="Session payload validation started",
+                reason="Запущена валидация payload сессии",
                 step="validation",
                 decision="started",
             )
@@ -161,7 +161,7 @@ class AgentOrchestrator:
             self.state_machine.transition(
                 session,
                 SessionStatus.VALIDATING,
-                reason="All required fields are valid",
+                reason="Все обязательные поля валидны",
                 step="validation",
                 decision="passed",
             )
@@ -178,7 +178,7 @@ class AgentOrchestrator:
                 self.state_machine.transition(
                     session,
                     SessionStatus.VALIDATING,
-                    reason="Potential instruction-like text detected and treated as untrusted input",
+                    reason="Обнаружен текст, похожий на инструкцию; обработан как недоверенный ввод",
                     step="security_check",
                     decision="passed_with_warning",
                     input_snapshot={"flags": session.security_flags},
@@ -187,12 +187,12 @@ class AgentOrchestrator:
                 self.state_machine.transition(
                     session,
                     SessionStatus.VALIDATING,
-                    reason="No security warnings detected",
+                    reason="Предупреждения безопасности не обнаружены",
                     step="security_check",
                     decision="passed",
                 )
             self.session_service.save_session(session)
-            await self._audit(session.session_id, "info", "Security validation completed", {"flags": session.security_flags})
+            await self._audit(session.session_id, "info", "Проверка безопасности завершена", {"flags": session.security_flags})
         return {"session": session}
 
     async def _node_retrieve_context(self, state: OrchestrationGraphState) -> OrchestrationGraphState:
@@ -201,7 +201,7 @@ class AgentOrchestrator:
             self.state_machine.transition(
                 session,
                 SessionStatus.RETRIEVING_CONTEXT,
-                reason="Starting retrieval",
+                reason="Запуск retrieval",
                 step="rag_retrieval",
             )
             retrieval_query = f"{session.meeting_title} {session.project_id} {' '.join(session.transcript.split()[:40])}"
@@ -214,13 +214,13 @@ class AgentOrchestrator:
             self.state_machine.transition(
                 session,
                 SessionStatus.RETRIEVING_CONTEXT,
-                reason=f"Retrieved {len(chunks)} context chunks",
+                reason=f"Извлечено фрагментов контекста: {len(chunks)}",
                 step="rag_retrieval",
                 decision="retrieved",
                 input_snapshot={"top_k": self.settings.top_k_context_chunks},
             )
             self.session_service.save_session(session)
-            await self._audit(session.session_id, "info", "RAG retrieval completed", {"chunks": len(chunks)})
+            await self._audit(session.session_id, "info", "RAG retrieval завершён", {"chunks": len(chunks)})
         return {"session": session}
 
     async def _node_analyze(self, state: OrchestrationGraphState) -> OrchestrationGraphState:
@@ -229,7 +229,7 @@ class AgentOrchestrator:
             self.state_machine.transition(
                 session,
                 SessionStatus.ANALYZING,
-                reason="Transcript analysis started",
+                reason="Запущен анализ транскрипта",
                 step="analysis",
             )
             participants_payload = [participant.model_dump(mode="json") for participant in session.participants]
@@ -316,7 +316,7 @@ class AgentOrchestrator:
         for item in history_context:
             history_lines.append(
                 (
-                    f"Session {item.get('session_id')}: "
+                    f"Сессия {item.get('session_id')}: "
                     f"title={item.get('meeting_title')}, "
                     f"summary={item.get('summary')}, "
                     f"decisions={item.get('decisions')}, "
@@ -325,9 +325,9 @@ class AgentOrchestrator:
             )
 
         return (
-            "[HISTORY CONTEXT]\n"
+            "[КОНТЕКСТ ИСТОРИИ]\n"
             + "\n".join(history_lines)
-            + "\n\n[CURRENT SESSION]\n"
+            + "\n\n[ТЕКУЩАЯ СЕССИЯ]\n"
             + transcript
         )
 
@@ -338,7 +338,7 @@ class AgentOrchestrator:
         message_results: list,
     ):
         if not message_results:
-            raise ConflictError("No message chunks available for analysis")
+            raise ConflictError("Нет сообщений для анализа")
 
         first = message_results[0]
         decisions: list[str] = []
@@ -379,7 +379,7 @@ class AgentOrchestrator:
                 "reason": (
                     "; ".join(part for part in follow_up_reason_parts if part)
                     if follow_up_required
-                    else "No unresolved follow-up signals found"
+                    else "Признаки необходимости follow-up не обнаружены"
                 ),
                 "participants": unique_follow_up_participants,
                 "duration_minutes": follow_up_duration,
@@ -396,8 +396,8 @@ class AgentOrchestrator:
         return first.model_copy(
             update={
                 "meeting_summary": (
-                    f"Processed {len(message_results)} transcript messages separately for meeting "
-                    f"'{session.meeting_title}'. Extracted {len(action_items)} action items."
+                    f"Обработано сообщений транскрипта: {len(message_results)} для встречи "
+                    f"'{session.meeting_title}'. Извлечено action items: {len(action_items)}."
                 ),
                 "decisions": unique_decisions,
                 "action_items": action_items,
@@ -411,7 +411,7 @@ class AgentOrchestrator:
     def _node_action_branch(self, state: OrchestrationGraphState) -> OrchestrationGraphState:
         session = state["session"]
         if session.analysis_result is None:
-            raise ConflictError("Analysis result is missing")
+            raise ConflictError("Отсутствует результат анализа")
 
         action_branch = self.branch_logic.action_items_branch(session.analysis_result)
         branch_counter.labels(step="action_items_branch", decision=action_branch.decision).inc()
@@ -438,7 +438,7 @@ class AgentOrchestrator:
     def _node_follow_up_branch(self, state: OrchestrationGraphState) -> OrchestrationGraphState:
         session = state["session"]
         if session.analysis_result is None:
-            raise ConflictError("Analysis result is missing")
+            raise ConflictError("Отсутствует результат анализа")
 
         follow_up_branch = self.branch_logic.follow_up_branch(session.analysis_result)
         branch_counter.labels(step="follow_up_branch", decision=follow_up_branch.decision).inc()
@@ -466,7 +466,7 @@ class AgentOrchestrator:
     def _node_confidence_branch(self, state: OrchestrationGraphState) -> OrchestrationGraphState:
         session = state["session"]
         if session.analysis_result is None:
-            raise ConflictError("Analysis result is missing")
+            raise ConflictError("Отсутствует результат анализа")
 
         confidence_branch = self.branch_logic.confidence_branch(session.analysis_result)
         branch_counter.labels(step="confidence_branch", decision=confidence_branch.decision).inc()
@@ -500,7 +500,7 @@ class AgentOrchestrator:
         await self._audit(
             session.session_id,
             "info",
-            "Analysis completed",
+            "Анализ завершён",
             {
                 "status": session.status.value,
                 "action_items": len(session.analysis_result.action_items if session.analysis_result else []),
@@ -533,7 +533,7 @@ class AgentOrchestrator:
             self.state_machine.transition(
                 session,
                 SessionStatus.COMPLETED,
-                reason="Session confirmed in review mode; decisions mirrored to session",
+                reason="Сессия подтверждена в review-режиме; решения отражены в сессии",
                 step="execute_tools",
                 decision="completed_review_mode",
             )
@@ -542,21 +542,21 @@ class AgentOrchestrator:
             await self._audit(
                 session_id,
                 "info",
-                "Review mode confirmation completed",
+                "Подтверждение в review-режиме завершено",
                 {"results": len(session.tool_execution_results)},
             )
             return self.session_service.get_session(session_id)
 
         if session.status != SessionStatus.AWAITING_CONFIRMATION:
             raise ConflictError(
-                "Session is not awaiting confirmation",
+                "Сессия не находится в статусе ожидания подтверждения",
                 {"status": session.status.value},
             )
 
         self.state_machine.transition(
             session,
             SessionStatus.EXECUTING_TOOLS,
-            reason="User confirmed draft execution",
+            reason="Пользователь подтвердил выполнение черновика",
             step="execute_tools",
             decision="started",
             input_snapshot=payload.model_dump(mode="json"),
@@ -577,7 +577,7 @@ class AgentOrchestrator:
         self.state_machine.transition(
             session,
             SessionStatus.COMPLETED,
-            reason="Confirmed decisions mirrored to session",
+            reason="Подтверждённые решения отражены в сессии",
             step="execute_tools",
             decision="completed",
         )
@@ -587,7 +587,7 @@ class AgentOrchestrator:
         await self._audit(
             session_id,
             "info",
-            "Decision mirror completed",
+            "Отражение решений завершено",
             {"results": len(session.tool_execution_results)},
         )
         return self.session_service.get_session(session_id)
@@ -698,7 +698,7 @@ class AgentOrchestrator:
 
             if duplicate:
                 proposed.duplicate_candidate = True
-                proposed.duplicate_reason = "Similar issue already exists"
+                proposed.duplicate_reason = "Похожая задача уже существует"
                 proposed.duplicate_issue_key = duplicate["key"]
                 proposed.duplicate_issue_url = duplicate["url"]
                 session.duplicate_candidates.append(
@@ -706,7 +706,7 @@ class AgentOrchestrator:
                         action_item_title=action_item.title,
                         issue_key=duplicate["key"],
                         issue_url=duplicate["url"],
-                        reason="jira.search_issues found similar issue",
+                        reason="jira.search_issues нашёл похожую задачу",
                     )
                 )
 
@@ -726,7 +726,7 @@ class AgentOrchestrator:
                     HumanDecisionRequest(
                         decision_id=f"jira_assignee:{index}",
                         kind="jira_assignee",
-                        message=f"Select assignee for issue '{proposed.title}'",
+                        message=f"Выберите исполнителя для задачи '{proposed.title}'",
                         options=options,
                         allow_custom_input=True,
                         required=True,
@@ -742,6 +742,15 @@ class AgentOrchestrator:
         if not suggestion.required:
             return
 
+        participants = [item.strip() for item in suggestion.participants if item and item.strip()]
+        if not participants:
+            participants = [
+                str(participant.email).strip()
+                for participant in session.participants
+                if participant.email and str(participant.email).strip()
+            ]
+        participants = list(dict.fromkeys(participants))
+
         if isinstance(session.meeting_date, datetime):
             date_from = session.meeting_date + timedelta(days=1)
         else:
@@ -750,29 +759,88 @@ class AgentOrchestrator:
             )
 
         date_to = date_from + timedelta(days=7)
-        tool_calls_counter.labels(tool="calendar.find_slots").inc()
-        slot_response = await self.mcp_client.call_tool(
-            "calendar.find_slots",
-            {
-                "participants": suggestion.participants,
-                "duration_minutes": suggestion.duration_minutes,
-                "date_from": date_from.isoformat(),
-                "date_to": date_to.isoformat(),
-            },
-        )
+        if not participants:
+            session.proposed_follow_up_event = ProposedFollowUpEvent(
+                required=True,
+                title=suggestion.title,
+                description=suggestion.reason,
+                participants=[],
+                duration_minutes=suggestion.duration_minutes,
+                location="Онлайн",
+                reason="Участники отсутствуют; перед поиском слотов требуется ручной выбор участников",
+            )
+            options = [
+                HumanDecisionOption(
+                    option_id=f"participant:{participant.name}:{participant.email}",
+                    label=f"{participant.name} ({participant.email})",
+                    value=str(participant.email),
+                )
+                for participant in session.participants
+                if participant.email
+            ]
+            session.human_decision_requests.append(
+                HumanDecisionRequest(
+                    decision_id="calendar_participants:follow_up",
+                    kind="calendar_participants",
+                    message="Выберите участников follow-up или укажите email вручную через запятую",
+                    options=options,
+                    allow_custom_input=True,
+                    required=True,
+                    context={"meeting_title": suggestion.title},
+                )
+            )
+            session.human_decision_requests.append(
+                HumanDecisionRequest(
+                    decision_id="calendar_slot:follow_up",
+                    kind="calendar_slot",
+                    message="Укажите слот follow-up в формате 'start|end' (ISO datetime)",
+                    options=[
+                        HumanDecisionOption(
+                            option_id="range_hint",
+                            label=f"Рекомендуемый диапазон: {date_from.date().isoformat()} .. {date_to.date().isoformat()}",
+                            value="",
+                        )
+                    ],
+                    allow_custom_input=True,
+                    required=True,
+                    context={"meeting_title": suggestion.title},
+                )
+            )
+            return
 
-        slots = slot_response["slots"]
+        tool_calls_counter.labels(tool="calendar.find_slots").inc()
+        slots: list[dict[str, str]] = []
+        try:
+            slot_response = await self.mcp_client.call_tool(
+                "calendar.find_slots",
+                {
+                    "participants": participants,
+                    "duration_minutes": suggestion.duration_minutes,
+                    "date_from": date_from.isoformat(),
+                    "date_to": date_to.isoformat(),
+                },
+            )
+            slots = slot_response["slots"]
+        except Exception as exc:
+            session.errors.append(
+                {
+                    "error_code": "CALENDAR_SLOT_SEARCH_FAILED",
+                    "message": "Не удалось автоматически подобрать слоты календаря",
+                    "details": {"reason": str(exc)},
+                }
+            )
+
         if slots:
             first = slots[0]
             session.proposed_follow_up_event = ProposedFollowUpEvent(
                 required=True,
                 title=suggestion.title,
                 description=suggestion.reason,
-                participants=suggestion.participants,
+                participants=participants,
                 duration_minutes=suggestion.duration_minutes,
                 start_at=datetime.fromisoformat(first["start_at"]),
                 end_at=datetime.fromisoformat(first["end_at"]),
-                location="Online",
+                location="Онлайн",
                 reason=suggestion.reason,
             )
             slot_options = [
@@ -787,7 +855,7 @@ class AgentOrchestrator:
                 HumanDecisionRequest(
                     decision_id="calendar_slot:follow_up",
                     kind="calendar_slot",
-                    message="Choose a time slot for follow-up meeting or provide custom value",
+                    message="Выберите слот для follow-up встречи или укажите значение вручную",
                     options=slot_options,
                     allow_custom_input=True,
                     required=True,
@@ -799,10 +867,10 @@ class AgentOrchestrator:
                 required=True,
                 title=suggestion.title,
                 description=suggestion.reason,
-                participants=suggestion.participants,
+                participants=participants,
                 duration_minutes=suggestion.duration_minutes,
-                location="Online",
-                reason="No free slots found, manual scheduling required",
+                location="Онлайн",
+                reason="Свободные слоты не найдены, требуется ручное планирование",
             )
             date_from = suggestion.suggested_date_from.isoformat() if suggestion.suggested_date_from else ""
             date_to = suggestion.suggested_date_to.isoformat() if suggestion.suggested_date_to else ""
@@ -810,11 +878,11 @@ class AgentOrchestrator:
                 HumanDecisionRequest(
                     decision_id="calendar_slot:follow_up",
                     kind="calendar_slot",
-                    message="No slots found automatically. Provide custom meeting slot (start|end).",
+                    message="Автоматически слоты не найдены. Укажите слот вручную (start|end).",
                     options=[
                         HumanDecisionOption(
                             option_id="range_hint",
-                            label=f"Suggested range: {date_from} .. {date_to}",
+                            label=f"Рекомендуемый диапазон: {date_from} .. {date_to}",
                             value="",
                         )
                     ],
@@ -838,6 +906,7 @@ class AgentOrchestrator:
             and (
                 (request.kind == "jira_assignee" and create_jira_issues)
                 or (request.kind == "calendar_slot" and create_follow_up_meeting)
+                or (request.kind == "calendar_participants" and create_follow_up_meeting)
             )
         }
         resolved_map = {resolution.decision_id: resolution for resolution in resolutions}
@@ -845,7 +914,7 @@ class AgentOrchestrator:
         missing = [decision_id for decision_id in required_requests if decision_id not in resolved_map]
         if missing:
             raise ConflictError(
-                "Human decisions are required before executing tools",
+                "Перед выполнением инструментов требуется решение человека",
                 {"missing_decisions": missing},
             )
 
@@ -859,7 +928,7 @@ class AgentOrchestrator:
                 )
                 if selected_option is None:
                     raise ConflictError(
-                        "Unknown option selected for decision",
+                        "Для решения выбран неизвестный вариант",
                         {"decision_id": decision_id, "option_id": resolution.selected_option_id},
                     )
                 selected_value = selected_option.value
@@ -869,30 +938,43 @@ class AgentOrchestrator:
 
             if not selected_value:
                 raise ConflictError(
-                    "Decision value is required",
+                    "Для решения требуется значение",
                     {"decision_id": decision_id},
                 )
 
             if request.kind == "jira_assignee":
                 issue_index = int(request.context["issue_index"])
                 if issue_index >= len(session.proposed_jira_issues):
-                    raise ConflictError("Invalid issue index in decision context", {"decision_id": decision_id})
+                    raise ConflictError("Некорректный индекс задачи в контексте решения", {"decision_id": decision_id})
                 session.proposed_jira_issues[issue_index].assignee = selected_value
                 continue
 
             if request.kind == "calendar_slot":
                 if session.proposed_follow_up_event is None:
-                    raise ConflictError("Calendar event draft is missing", {"decision_id": decision_id})
+                    raise ConflictError("Отсутствует черновик события календаря", {"decision_id": decision_id})
                 parts = selected_value.split("|")
                 if len(parts) != 2:
                     raise ConflictError(
-                        "Calendar slot value must be in 'start|end' format",
+                        "Значение слота должно быть в формате 'start|end'",
                         {"decision_id": decision_id},
                     )
                 start_at = datetime.fromisoformat(parts[0])
                 end_at = datetime.fromisoformat(parts[1])
                 session.proposed_follow_up_event.start_at = start_at
                 session.proposed_follow_up_event.end_at = end_at
+                continue
+
+            if request.kind == "calendar_participants":
+                if session.proposed_follow_up_event is None:
+                    raise ConflictError("Отсутствует черновик события календаря", {"decision_id": decision_id})
+                normalized = selected_value.replace(";", ",")
+                parsed = [item.strip() for item in normalized.split(",") if item.strip()]
+                if not parsed:
+                    raise ConflictError(
+                        "Нужно указать хотя бы одного участника",
+                        {"decision_id": decision_id},
+                    )
+                session.proposed_follow_up_event.participants = parsed
                 continue
 
         session.human_decision_resolutions = resolutions

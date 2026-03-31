@@ -186,6 +186,16 @@ export interface IntegrationSettings {
   jira_base_url: string | null;
   jira_token_configured: boolean;
   google_calendar_token_configured: boolean;
+  llm_enabled: boolean;
+  llm_provider: string;
+  llm_model: string;
+  llm_base_url: string | null;
+  llm_api_key_configured: boolean;
+  llm_temperature: number;
+  llm_max_tokens: number;
+  llm_timeout_seconds: number;
+  llm_max_retries: number;
+  llm_fallback_to_rule_based: boolean;
   updated_at: string;
 }
 

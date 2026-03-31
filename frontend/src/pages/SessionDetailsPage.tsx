@@ -37,13 +37,13 @@ export function SessionDetailsPage() {
   return (
     <main className="layout stack">
       <header className="page-header">
-        <h1>Session Details</h1>
+        <h1>Детали сессии</h1>
         <Link to="/" className="secondary-link">
-          Back to dashboard
+          Назад в дашборд
         </Link>
       </header>
 
-      {loading ? <p className="muted">Loading session...</p> : null}
+      {loading ? <p className="muted">Загрузка сессии...</p> : null}
       {error ? <p className="error-banner">{error}</p> : null}
 
       {session ? (
@@ -52,10 +52,10 @@ export function SessionDetailsPage() {
             <div>
               <h2>{session.meeting_title}</h2>
               <p className="muted">
-                {session.project_id} · mode:{" "}
-                {session.processing_mode === "with_history" ? "with history" : "per message"}
+                {session.project_id} · режим:{" "}
+                {session.processing_mode === "with_history" ? "с историей" : "по сообщениям"}
                 {session.processing_mode === "with_history"
-                  ? ` · history used: ${session.history_context.length}`
+                  ? ` · использовано сессий истории: ${session.history_context.length}`
                   : ""}
               </p>
             </div>

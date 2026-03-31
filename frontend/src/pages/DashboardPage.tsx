@@ -5,13 +5,13 @@ export function DashboardPage() {
     <main className="layout">
       <section className="hero">
         <h1>AI MeetingOps Agent</h1>
-        <p>Convert meeting transcripts into controlled Jira and calendar operations with branch trace.</p>
+        <p>Преобразуйте транскрипты встреч в управляемые операции Jira и календаря с прозрачным trace ветвления.</p>
         <div className="row-between">
           <Link to="/sessions/new" className="primary-button anchor-button">
-            New Session
+            Новая сессия
           </Link>
           <Link to="/settings" className="ghost-button anchor-button">
-            Settings
+            Настройки
           </Link>
         </div>
       </section>

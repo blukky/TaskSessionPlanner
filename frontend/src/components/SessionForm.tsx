@@ -12,7 +12,7 @@ interface Props {
 
 export function SessionForm({ projects, employees, submitting, error, onSubmit }: Props) {
   const [projectId, setProjectId] = useState(projects[0]?.project_id ?? "project-alpha");
-  const [meetingTitle, setMeetingTitle] = useState("Sprint Planning");
+  const [meetingTitle, setMeetingTitle] = useState("Планирование спринта");
   const [meetingDate, setMeetingDate] = useState(new Date().toISOString().slice(0, 10));
   const [processingMode, setProcessingMode] = useState<"per_message" | "with_history">("per_message");
   const [historyLimit, setHistoryLimit] = useState(5);
@@ -63,7 +63,7 @@ export function SessionForm({ projects, employees, submitting, error, onSubmit }
     <form className="stack" onSubmit={submit}>
       <div className="grid-two">
         <label className="field-block">
-          <span>Project</span>
+          <span>Проект</span>
           <select value={projectId} onChange={(event) => setProjectId(event.target.value)} required>
             {projects.map((project) => (
               <option key={project.project_id} value={project.project_id}>
@@ -74,29 +74,29 @@ export function SessionForm({ projects, employees, submitting, error, onSubmit }
         </label>
 
         <label className="field-block">
-          <span>Meeting date</span>
+          <span>Дата встречи</span>
           <input type="date" value={meetingDate} onChange={(event) => setMeetingDate(event.target.value)} required />
         </label>
       </div>
 
       <label className="field-block">
-        <span>Meeting title</span>
+        <span>Название встречи</span>
         <input value={meetingTitle} onChange={(event) => setMeetingTitle(event.target.value)} required />
       </label>
 
       <div className="grid-two">
         <label className="field-block">
-          <span>Processing mode</span>
+          <span>Режим обработки</span>
           <select
             value={processingMode}
             onChange={(event) => setProcessingMode(event.target.value as "per_message" | "with_history")}
           >
-            <option value="per_message">Process each message separately</option>
-            <option value="with_history">Use project session history</option>
+            <option value="per_message">Обрабатывать каждое сообщение отдельно</option>
+            <option value="with_history">Использовать историю сессий проекта</option>
           </select>
         </label>
         <label className="field-block">
-          <span>History depth</span>
+          <span>Глубина истории</span>
           <input
             type="number"
             min={1}
@@ -110,11 +110,11 @@ export function SessionForm({ projects, employees, submitting, error, onSubmit }
 
       <div className="panel">
         <div className="panel-header">
-          <h3>Participants</h3>
+          <h3>Участники</h3>
         </div>
         {employees.length === 0 ? (
           <p className="muted">
-            No employees configured. Add employees manually in Settings or sync from Jira.
+            Сотрудники не настроены. Добавьте вручную в настройках или синхронизируйте с Jira.
           </p>
         ) : (
           <div className="participant-pool">
@@ -140,7 +140,7 @@ export function SessionForm({ projects, employees, submitting, error, onSubmit }
         className="primary-button"
         disabled={submitting || filteredParticipants.length === 0 || employees.length === 0}
       >
-        {submitting ? "Creating..." : "Create session and run analysis"}
+        {submitting ? "Создание..." : "Создать сессию и запустить анализ"}
       </button>
     </form>
   );

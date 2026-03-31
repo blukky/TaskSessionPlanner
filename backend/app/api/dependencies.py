@@ -30,6 +30,7 @@ from app.infrastructure.db.session_history_repository import InMemorySessionHist
 class Container(containers.DynamicContainer):
     def __init__(self, settings: Settings) -> None:
         super().__init__()
+        self.settings = settings
         self.settings_provider = providers.Object(settings)
 
         self.db_engine_provider = providers.Singleton(create_db_engine, dsn=settings.postgres_dsn)
@@ -59,7 +60,10 @@ class Container(containers.DynamicContainer):
             self.session_repository_provider = providers.Singleton(InMemorySessionRepository)
             self.uow_factory_provider = self.in_memory_uow_factory_provider
         else:
-            self.redis_client_provider = providers.Singleton(build_redis_client, dsn=settings.redis_dsn)
+            self.redis_client_provider = providers.Singleton(
+                build_redis_client,
+                redis_dsn=settings.redis_dsn,
+            )
             self.session_repository_provider = providers.Singleton(
                 RedisSessionRepository,
                 redis_client=self.redis_client_provider,
@@ -97,7 +101,10 @@ class Container(containers.DynamicContainer):
             output_validator=providers.Singleton(OutputValidator),
             security_validator=providers.Singleton(SecurityValidator),
             retriever=self.retriever_provider,
-            analyzer=providers.Singleton(LangChainTranscriptAnalyzer),
+            analyzer=providers.Singleton(
+                LangChainTranscriptAnalyzer,
+                settings=self.settings_provider,
+            ),
             state_machine=providers.Singleton(StateMachine),
             branch_logic=providers.Singleton(BranchLogic, settings=self.settings_provider),
             mcp_client=self.mcp_client_provider,
